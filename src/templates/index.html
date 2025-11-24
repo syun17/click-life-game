@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+	<title>Document</title>
+</head>
+<body>
+	<!-- 全体を1つのグリッドで配置 -->
+	<div class="content-box grid-main">
+		<!-- 日付 -->
+		<div class="content">
+			<h1>日付: <span id="year">1970</span>年 <span id="month">4</span>月</h1>
+		</div>
+
+        <!-- 行動 -->
+		<div class="content">
+			<h1>行動</h1>
+			<button id="actionBtn" class="btn">来月へ</button>
+		</div>
+
+		<!-- 日経平均 -->
+		<div class="content">
+			<h1>日経平均</h1>
+			<div class="row"><span class="label">終値</span><span class="value" id="value">2114.32</span></div>
+			<div class="row"><span class="label">変化率(%)</span><span class="value" id="change_percent">-16.22</span></div>
+
+            <!-- 追加: 取引数量入力 -->
+            <div class="row trade-controls">
+                <label for="tradeQty" class="label">数量</label>
+                <input id="tradeQty" class="trade-input" type="number" min="1" value="1" />
+                <div style="display:flex;gap:8px;">
+                    <button id="buyBtn" class="btn">購入</button>
+                    <button id="sellBtn" class="btn">売却</button>
+                </div>
+            </div>
+            <div class="row trade-controls">
+                <label for="tradeAmount" class="label">金額</label>
+                <input id="tradeAmount" class="trade-input" type="number" min="0" value="0" />
+                <div style="display:flex;gap:8px;">
+                    <button id="accumulateBtn" class="btn">積み立て投資</button>
+                </div>
+            </div>
+		</div>
+
+		<!-- 資産群: 内部で 3 カラムに分ける -->
+		<div class="content wide assets-group">
+			<div class="asset-columns">
+				<div class="content small">
+					<h2>資産額</h2>
+					<div class="row"><span class="label">総資産</span><span class="value" id="total">-5720000</span></div>
+					<div class="row"><span class="label">貯金</span><span class="value" id="saving">10000</span></div>
+					<div class="row"><span class="label">借金</span><span class="value" id="debt">5730000</span></div>
+                    <div class="row"><span class="label">投資資産</span><span class="value" id="investment">0</span></div>
+                    <div class="row"><span class="label">投資金額</span><span class="value" id="investment_amount">0</span></div>
+                    <div class="row"><span class="label">含み損益(%)</span><span class="value" id="unrealized_gain_loss">0</span></div>
+				</div>
+
+				<div class="content small">
+					<h2>収入</h2>
+					<div class="row"><span class="label">収入合計</span><span class="value" id="total_income">250000</span></div>
+					<div class="row"><span class="label">給料</span><span class="value" id="salary">250000</span></div>
+					<div class="row"><span class="label">ボーナス</span><span class="value" id="bonus">0</span></div>
+					<div class="row"><span class="label">配当</span><span class="value" id="income">0</span></div>
+				</div>
+
+				<div class="content small">
+					<h2>支出</h2>
+					<div class="row"><span class="label">支出合計</span><span class="value" id="expenditure">190000</span></div>
+					<div class="row"><span class="label">家賃</span><span class="value" id="rentHome">75000</span></div>
+					<div class="row"><span class="label">光熱費</span><span class="value" id="utilityExpenses">30000</span></div>
+					<div class="row"><span class="label">食費</span><span class="value" id="foodExpenses">30000</span></div>
+					<div class="row"><span class="label">借金返済</span><span class="value" id="repayment">30000</span></div>
+					<div class="row"><span class="label">税金</span><span class="value" id="tax">80000</span></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <script>
+        // 初期 payload（既存値をそのまま保持）
+        let payload = {
+                time: {
+                    year: 1970,
+                    month: 4
+                },
+                assets: {
+                    total: -5720000,
+                    saving: 10000,
+                    investment: 0,
+                    investment_amount: 0,
+                    unrealized_gain_loss: 0,
+                    debt: 5730000
+                },
+                income: {
+                    total: 250000,
+                    salary: 250000,
+                    bonus: 0,
+                    income: 0
+                },
+                expenditure: {
+                    total: 240000,
+                    tax: 75000,
+                    rentHome: 75000,
+                    utilityExpenses: 30000,
+                    foodExpenses: 30000,
+                    repayment: 30000
+                },
+                status: {
+                    hp: 50,
+                    int: 50,
+                    skill: 50
+                },
+                nikkei_dow: {
+                    value: 2114.32,
+                    change_percent: -16.22
+                },
+                investment_status: {
+                    accumulate_amount: 0
+                }
+            };
+
+        // UI を payload に合わせて更新
+        function renderUI() {
+            document.getElementById("year").textContent = payload.time.year;
+            document.getElementById("month").textContent = payload.time.month;
+            document.getElementById("total").textContent = payload.assets.total;
+            document.getElementById("saving").textContent = payload.assets.saving;
+            document.getElementById("investment").textContent = payload.assets.investment;
+            document.getElementById("investment_amount").textContent = payload.assets.investment_amount;
+            document.getElementById("unrealized_gain_loss").textContent = payload.assets.unrealized_gain_loss;
+            document.getElementById("debt").textContent = payload.assets.debt;
+            document.getElementById("salary").textContent = payload.income.salary;
+            document.getElementById("income").textContent = payload.income.income;
+            document.getElementById("total_income").textContent = payload.income.total;
+            document.getElementById("bonus").textContent = payload.income.bonus;
+            document.getElementById("expenditure").textContent = payload.expenditure.total;
+            document.getElementById("rentHome").textContent = payload.expenditure.rentHome;
+            document.getElementById("utilityExpenses").textContent = payload.expenditure.utilityExpenses;
+            document.getElementById("foodExpenses").textContent = payload.expenditure.foodExpenses;
+            document.getElementById("repayment").textContent = payload.expenditure.repayment;
+            document.getElementById("tax").textContent = payload.expenditure.tax;
+            document.getElementById("value").textContent = payload.nikkei_dow.value;
+            document.getElementById("change_percent").textContent = payload.nikkei_dow.change_percent;
+        }
+
+        async function buy() {
+            // 数量を取得・検証
+            const qty = parseInt(document.getElementById("tradeQty").value, 10) || 0;
+            if (qty <= 0) { alert("購入数量は 1 以上を指定してください"); return; }
+
+            renderUI();
+
+            const response = await fetch("/api/buy", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ payload: payload, qty: qty })
+            });
+        
+            const data = await response.json().catch(() => null);
+            if (data && data.responce) {
+                payload = data.responce;
+                renderUI();
+            }
+        }
+        async function sell() {
+            const qty = parseInt(document.getElementById("tradeQty").value, 10) || 0;
+            if (qty <= 0) { alert("売却数量は 1 以上を指定してください"); return; }
+
+            renderUI();
+
+            const response = await fetch("/api/sell", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ payload: payload, qty: qty })
+            });
+        
+            const data = await response.json().catch(() => null);
+            if (data && data.responce) {
+                payload = data.responce;
+                renderUI();
+            }
+        }
+
+        function accumulate() {
+            const amount = parseInt(document.getElementById("tradeAmount").value, 10) || 0;
+            payload.investment_status.accumulate_amount = amount;
+        }
+
+        async function nextMonth() {
+            // 送信前に状態を更新して UI を先に反映
+            // updatePayload();
+            renderUI();
+
+            const response = await fetch("/api/next_month", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+        
+            // サーバから受け取った body を反映（受け取りがある前提）
+            const data = await response.json().catch(() => null);
+            if (data && data.responce) {
+                payload = data.responce;
+                renderUI();
+            }
+        }
+
+        // 初回レンダリング
+        renderUI();
+
+        document.getElementById("actionBtn").onclick = nextMonth;
+        document.getElementById("buyBtn").onclick = buy;
+        document.getElementById("sellBtn").onclick = sell;
+        document.getElementById("accumulateBtn").onclick = accumulate;
+    </script>
+</body>
+</html>
